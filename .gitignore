@@ -12,6 +12,10 @@ wheels/
 # Local secrets and data
 .env
 data/*.db
+# SQLite write-ahead log, shared-memory and journal files
+data/*.db-wal
+data/*.db-shm
+data/*.db-journal
 data/models/
 .pytest_cache/
 
