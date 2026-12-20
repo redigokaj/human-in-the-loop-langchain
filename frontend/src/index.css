@@ -1,0 +1,30 @@
+@import "tailwindcss";
+
+@theme {
+  --font-sans: "Inter", ui-sans-serif, system-ui, -apple-system, "Segoe UI", sans-serif;
+  --color-brand-50: #f0fdfa;
+  --color-brand-100: #ccfbf1;
+  --color-brand-500: #14b8a6;
+  --color-brand-600: #0d9488;
+  --color-brand-700: #0f766e;
+  --color-brand-800: #115e59;
+  --color-brand-900: #134e4a;
+}
+
+html, body, #root { height: 100%; }
+body { @apply bg-stone-100 text-stone-800 antialiased; }
+
+@keyframes blink { 0%, 80%, 100% { opacity: .2 } 40% { opacity: 1 } }
+.typing span { animation: blink 1.4s infinite both; }
+.typing span:nth-child(2) { animation-delay: .2s; }
+.typing span:nth-child(3) { animation-delay: .4s; }
+
+/* Assistant replies are markdown */
+.md p + p, .md p + ul, .md ul + p, .md p + ol, .md ol + p { margin-top: .5rem; }
+.md ul { list-style: disc; padding-left: 1.1rem; }
+.md ol { list-style: decimal; padding-left: 1.1rem; }
+.md li + li { margin-top: .2rem; }
+.md strong { font-weight: 600; }
+.md a { color: var(--color-brand-700); text-decoration: underline; }
+.md table { margin-top: .5rem; font-size: .8rem; }
+.md th, .md td { padding: .2rem .5rem; border-bottom: 1px solid #e7e5e4; text-align: left; }

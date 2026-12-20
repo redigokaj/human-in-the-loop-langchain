@@ -1,0 +1,51 @@
+# Backend + frontend + Postgres (with pgvector).
+# Postgres holds the app data (orders, refunds, approvals), the knowledge-base
+# vectors (pgvector) and the LangGraph checkpoints, so any backend replica can
+# resume a paused run and there is one database to back up.
+name: human-in-the-loop-langchain
+
+services:
+  postgres:
+    image: pgvector/pgvector:pg17
+    environment:
+      POSTGRES_USER: hitl
+      POSTGRES_PASSWORD: hitl
+      POSTGRES_DB: hitl
+    volumes:
+      - postgres_data:/var/lib/postgresql/data
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U hitl -d hitl"]
+      interval: 5s
+      timeout: 3s
+      retries: 20
+    ports:
+      - "5433:5432"
+
+  backend:
+    build: .
+    env_file:
+      - path: .env
+        required: false
+    environment:
+      DATABASE_URL: postgresql+psycopg://hitl:hitl@postgres:5432/hitl
+      CORS_ORIGINS: http://localhost:8080
+      LOG_FORMAT: json          # one JSON object per line on stdout (docker logs)
+      LOG_DIR: /app/logs        # plus rotating app/llm/audit .jsonl files
+    volumes:
+      - ./logs:/app/logs
+    depends_on:
+      postgres:
+        condition: service_healthy
+    ports:
+      - "8000:8000"
+
+  frontend:
+    build: ./frontend
+    depends_on:
+      backend:
+        condition: service_healthy
+    ports:
+      - "8080:80"
+
+volumes:
+  postgres_data:
